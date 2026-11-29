@@ -250,6 +250,9 @@ button.send:disabled{background:var(--navy-3);color:var(--muted);cursor:default}
   var params = new URLSearchParams(location.search);
   var source = (params.get('src') || '').slice(0, 80);
 
+  // Номер заявки: один на заполнение, по нему скрипт не запишет повторную отправку дважды
+  var requestId = Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+
   // ---- Маска телефона +7 (XXX) XXX-XX-XX ----
   function formatPhone(raw) {
     var d = raw.replace(/\D/g, '');
@@ -285,7 +288,7 @@ button.send:disabled{background:var(--navy-3);color:var(--muted);cursor:default}
   function validate() {
     var ok = true, first = null;
     ['lastName', 'firstName', 'patronymic', 'city', 'school', 'grade'].forEach(function (n) {
-      var bad = form.elements[n].value.trim().length < 2;
+      var bad = form.elements[n].value.trim().length < (n === 'grade' ? 1 : 2); // класс может быть «9»
       setBad(n, bad);
       if (bad) { ok = false; first = first || form.elements[n]; }
     });
@@ -338,7 +341,8 @@ button.send:disabled{background:var(--navy-3);color:var(--muted);cursor:default}
       contactWay: f.contactWay.value,
       consent: f.consent.checked === true,
       website: f.website.value,
-      source: source
+      source: source,
+      id: requestId
     };
 
     sending = true;
