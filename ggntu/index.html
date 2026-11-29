@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#171f33">
+<title>Заявка абитуриента — ГГНТУ</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap&subset=cyrillic" rel="stylesheet">
+<style>
+:root{
+  --navy:#171f33;
+  --navy-2:#1f2942;
+  --navy-3:#2a3554;
+  --red:#b92034;
+  --red-dark:#962237;
+  --white:#fff;
+  --grey:#f7f7f7;
+  --muted:#a9b1c6;
+  --line:#34405f;
+  --err:#ff8a98;
+  --ok:#5fd39a;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-text-size-adjust:100%}
+body{
+  font-family:'Montserrat',system-ui,-apple-system,'Segoe UI',Roboto,Arial,sans-serif;
+  background:var(--navy);color:var(--white);
+  min-height:100vh;min-height:100dvh;line-height:1.45;
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.hero{
+  position:relative;height:210px;
+  background:linear-gradient(180deg,rgba(23,31,51,.15) 0%,rgba(23,31,51,.55) 60%,var(--navy) 100%),url('hero.jpg') center 55%/cover no-repeat,var(--navy-2);
+  display:flex;align-items:flex-end;justify-content:center;
+}
+.badge{
+  position:absolute;top:calc(14px + env(safe-area-inset-top));left:16px;
+  background:var(--white);border-radius:12px;padding:8px 12px;
+  display:flex;align-items:center;height:48px;
+}
+.badge img{height:32px;width:auto;display:block}
+.wrap{max-width:520px;margin:0 auto;padding:0 18px 36px}
+.head{margin-top:-34px;position:relative;text-align:center}
+h1{font-size:25px;font-weight:800;line-height:1.2;letter-spacing:-.2px}
+.lead{margin:10px auto 0;color:var(--muted);font-size:15px;max-width:420px}
+form{margin-top:22px;display:grid;gap:14px}
+.card{background:var(--navy-2);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:14px}
+.card h2{font-size:13px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
+.field{display:grid;gap:6px}
+label{font-size:14px;font-weight:600}
+label .req{color:var(--red);margin-left:2px}
+input[type=text],input[type=tel]{
+  width:100%;height:52px;border-radius:12px;
+  border:1.5px solid var(--line);background:var(--navy);color:var(--white);
+  padding:0 14px;font:inherit;font-size:16px; /* 16px — чтобы iPhone не увеличивал страницу */
+  outline:none;transition:border-color .15s,box-shadow .15s;
+  -webkit-appearance:none;appearance:none;
+}
+input::placeholder{color:#6f7a96}
+input:focus{border-color:var(--white);box-shadow:0 0 0 3px rgba(255,255,255,.14)}
+.field.bad input{border-color:var(--err)}
+.msg{display:none;font-size:13px;color:var(--err)}
+.field.bad .msg{display:block}
+.hint{font-size:12.5px;color:var(--muted)}
+.consent{display:flex;gap:12px;align-items:flex-start}
+.consent input{
+  flex:none;width:26px;height:26px;margin-top:1px;border-radius:7px;
+  border:1.5px solid var(--line);background:var(--navy);
+  -webkit-appearance:none;appearance:none;cursor:pointer;position:relative;
+}
+.consent input:checked{background:var(--red);border-color:var(--red)}
+.consent input:checked::after{
+  content:"";position:absolute;left:8px;top:3px;width:6px;height:12px;
+  border:solid #fff;border-width:0 2.5px 2.5px 0;transform:rotate(45deg);
+}
+.consent input:focus-visible{box-shadow:0 0 0 3px rgba(255,255,255,.25)}
+.consent label{font-weight:500;font-size:13.5px;color:#dfe3ee}
+.consent.bad input{border-color:var(--err)}
+details{font-size:12.5px;color:var(--muted)}
+summary{cursor:pointer;color:var(--white);text-decoration:underline;text-underline-offset:3px;font-size:13px;padding:4px 0}
+details p{margin-top:8px}
+.trap{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+button.send{
+  height:56px;border:0;border-radius:14px;background:var(--red);color:#fff;
+  font:inherit;font-size:16px;font-weight:700;cursor:pointer;
+  transition:background .15s,transform .05s;
+}
+button.send:hover{background:var(--red-dark)}
+button.send:active{transform:scale(.99)}
+button.send:disabled{background:var(--navy-3);color:var(--muted);cursor:default}
+.error{display:none;background:rgba(255,138,152,.12);border:1px solid var(--err);color:#ffd5da;border-radius:12px;padding:12px 14px;font-size:14px}
+.error.show{display:block}
+.done{display:none;text-align:center;padding:44px 8px 20px}
+.done.show{display:block}
+.done .tick{
+  width:76px;height:76px;border-radius:50%;margin:0 auto 20px;
+  background:rgba(95,211,154,.14);border:2px solid var(--ok);
+  display:flex;align-items:center;justify-content:center;
+}
+.done .tick::after{content:"";width:16px;height:30px;border:solid var(--ok);border-width:0 4px 4px 0;transform:rotate(45deg) translate(-3px,-3px)}
+.done h2{font-size:24px;font-weight:800}
+.done p{margin-top:10px;color:var(--muted);font-size:15px}
+.foot{margin-top:22px;text-align:center;font-size:12px;color:#7d87a3}
+@media (min-width:600px){
+  .hero{height:260px}
+  h1{font-size:30px}
+  .card{padding:22px}
+}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="badge"><img src="https://gstou.ru/images/header/logo-short.svg" alt="ГГНТУ" onerror="this.parentNode.innerHTML='<b style=&quot;color:#171f33;font-weight:800;letter-spacing:.5px&quot;>ГГНТУ</b>'"></div>
+</div>
+
+<main class="wrap">
+  <div class="head" id="head">
+    <h1>Заявка на бесплатную консультацию</h1>
+    <p class="lead">Оставь контакты — мы расскажем о поступлении в ГГНТУ имени академика М. Д. Миллионщикова и свяжемся с тобой.</p>
+  </div>
+
+  <form id="form" novalidate autocomplete="on">
+    <div class="card">
+      <h2>О тебе</h2>
+      <div class="field" data-f="lastName">
+        <label for="lastName">Фамилия<span class="req">*</span></label>
+        <input id="lastName" name="lastName" type="text" autocomplete="family-name" autocapitalize="words" maxlength="60">
+        <div class="msg">Введи фамилию</div>
+      </div>
+      <div class="field" data-f="firstName">
+        <label for="firstName">Имя<span class="req">*</span></label>
+        <input id="firstName" name="firstName" type="text" autocomplete="given-name" autocapitalize="words" maxlength="60">
+        <div class="msg">Введи имя</div>
+      </div>
+      <div class="field" data-f="patronymic">
+        <label for="patronymic">Отчество<span class="req">*</span></label>
+        <input id="patronymic" name="patronymic" type="text" autocomplete="additional-name" autocapitalize="words" maxlength="60">
+        <div class="msg">Введи отчество</div>
+      </div>
+      <div class="field" data-f="phone">
+        <label for="phone">Твой номер телефона<span class="req">*</span></label>
+        <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+7 (___) ___-__-__">
+        <div class="msg">Введи номер полностью: 10 цифр после +7</div>
+      </div>
+      <div class="field" data-f="parentPhone">
+        <label for="parentPhone">Номер телефона родителя<span class="req">*</span></label>
+        <input id="parentPhone" name="parentPhone" type="tel" inputmode="tel" autocomplete="off" placeholder="+7 (___) ___-__-__">
+        <div class="msg">Введи номер полностью: 10 цифр после +7</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Где ты учишься</h2>
+      <div class="field" data-f="city">
+        <label for="city">Город<span class="req">*</span></label>
+        <input id="city" name="city" type="text" autocomplete="address-level2" autocapitalize="words" maxlength="80">
+        <div class="msg">Введи город</div>
+      </div>
+      <div class="field" data-f="school">
+        <label for="school">Школа / колледж<span class="req">*</span></label>
+        <input id="school" name="school" type="text" autocomplete="off" autocapitalize="sentences" maxlength="120" placeholder="Например: школа № 5">
+        <div class="msg">Введи название школы или колледжа</div>
+      </div>
+      <div class="field" data-f="grade">
+        <label for="grade">Класс / курс<span class="req">*</span></label>
+        <input id="grade" name="grade" type="text" autocomplete="off" maxlength="40" placeholder="Например: 11 класс или 2 курс">
+        <div class="msg">Введи класс или курс</div>
+      </div>
+    </div>
+
+    <!-- Ловушка для ботов: люди это поле не видят -->
+    <div class="trap" aria-hidden="true">
+      <label>Сайт <input type="text" id="website" name="website" tabindex="-1" autocomplete="off"></label>
+    </div>
+
+    <div class="card">
+      <div class="consent" id="consentBox">
+        <input type="checkbox" id="consent" name="consent">
+        <label for="consent">Я даю согласие на обработку моих персональных данных и данных моего родителя (законного представителя) в целях консультации о поступлении в ГГНТУ.</label>
+      </div>
+      <div class="msg" id="consentMsg" style="display:none;color:var(--err);font-size:13px">Без согласия мы не можем принять заявку</div>
+      <details>
+        <summary>Подробнее о согласии</summary>
+        <p>Согласие даётся в соответствии с Федеральным законом от 27.07.2006 № 152-ФЗ «О персональных данных». Обрабатываются: фамилия, имя, отчество, номер телефона, номер телефона родителя, город, школа или колледж, класс или курс. Цель — связаться с тобой и родителем и рассказать о поступлении в ГГНТУ. Действия с данными: сбор, запись, хранение, использование, передача внутри университета, удаление. Согласие действует до достижения цели и может быть отозвано в любое время письменным заявлением.</p>
+      </details>
+    </div>
+
+    <div class="error" id="error" role="alert"></div>
+    <button class="send" id="send" type="submit">Отправить заявку</button>
+  </form>
+
+  <section class="done" id="done" aria-live="polite">
+    <div class="tick"></div>
+    <h2>Заявка отправлена</h2>
+    <p>Спасибо! Мы свяжемся с тобой в ближайшее время.</p>
+  </section>
+
+  <p class="foot">ГГНТУ им. акад. М. Д. Миллионщикова · Грозный</p>
+</main>
+
+<script>
+(function () {
+  // Ссылка на скрипт Google, который кладёт заявки в таблицу
+  var ENDPOINT = 'https://script.google.com/macros/s/AKfycbwLMQDax2Z2-Be42TxgOPZWUpg-NwuVnGzjI-QzDq0aUhRFuJHrnm1XTiRULqKT3WPy/exec';
+
+  var form = document.getElementById('form');
+  var btn = document.getElementById('send');
+  var errBox = document.getElementById('error');
+  var sending = false;
+
+  // Метка источника из ссылки: ?src=school-12 — попадёт в столбец «Источник»
+  var params = new URLSearchParams(location.search);
+  var source = (params.get('src') || '').slice(0, 80);
+
+  // ---- Маска телефона +7 (XXX) XXX-XX-XX ----
+  function formatPhone(raw) {
+    var d = raw.replace(/\D/g, '');
+    if (d[0] === '8' || d[0] === '7') d = d.slice(1);
+    d = d.slice(0, 10);
+    var out = '+7';
+    if (d.length > 0) out += ' (' + d.slice(0, 3);
+    if (d.length >= 3) out += ')';
+    if (d.length > 3) out += ' ' + d.slice(3, 6);
+    if (d.length > 6) out += '-' + d.slice(6, 8);
+    if (d.length > 8) out += '-' + d.slice(8, 10);
+    return out;
+  }
+  function phoneDigits(v) {
+    var d = v.replace(/\D/g, '');
+    if (d[0] === '8' || d[0] === '7') d = d.slice(1);
+    return d;
+  }
+  ['phone', 'parentPhone'].forEach(function (id) {
+    var el = document.getElementById(id);
+    el.addEventListener('input', function () {
+      var typed = el.value;
+      el.value = typed.replace(/\D/g, '') === '' ? '' : formatPhone(typed);
+    });
+    el.addEventListener('blur', function () { if (phoneDigits(el.value).length === 0) el.value = ''; });
+  });
+
+  // ---- Проверка полей ----
+  function setBad(name, bad) {
+    var box = form.querySelector('[data-f="' + name + '"]');
+    if (box) box.classList.toggle('bad', bad);
+  }
+  function validate() {
+    var ok = true, first = null;
+    ['lastName', 'firstName', 'patronymic', 'city', 'school', 'grade'].forEach(function (n) {
+      var bad = form.elements[n].value.trim().length < 2;
+      setBad(n, bad);
+      if (bad) { ok = false; first = first || form.elements[n]; }
+    });
+    ['phone', 'parentPhone'].forEach(function (n) {
+      var bad = phoneDigits(form.elements[n].value).length !== 10;
+      setBad(n, bad);
+      if (bad) { ok = false; first = first || form.elements[n]; }
+    });
+    var cOk = form.elements.consent.checked;
+    document.getElementById('consentBox').classList.toggle('bad', !cOk);
+    document.getElementById('consentMsg').style.display = cOk ? 'none' : 'block';
+    if (!cOk) { ok = false; first = first || form.elements.consent; }
+    if (first) first.focus();
+    return ok;
+  }
+  form.addEventListener('input', function (e) {
+    var box = e.target.closest && e.target.closest('.field');
+    if (box) box.classList.remove('bad');
+  });
+  form.elements.consent.addEventListener('change', function () {
+    document.getElementById('consentBox').classList.remove('bad');
+    document.getElementById('consentMsg').style.display = 'none';
+  });
+
+  function showError(text) { errBox.textContent = text; errBox.classList.add('show'); }
+
+  // ---- Отправка ----
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (sending) return;
+    errBox.classList.remove('show');
+    if (!validate()) return;
+
+    var f = form.elements;
+    var data = {
+      lastName: f.lastName.value.trim(),
+      firstName: f.firstName.value.trim(),
+      patronymic: f.patronymic.value.trim(),
+      phone: '+7' + phoneDigits(f.phone.value),
+      parentPhone: '+7' + phoneDigits(f.parentPhone.value),
+      city: f.city.value.trim(),
+      school: f.school.value.trim(),
+      grade: f.grade.value.trim(),
+      consent: f.consent.checked === true,
+      website: f.website.value,
+      source: source
+    };
+
+    sending = true;
+    btn.disabled = true;
+    btn.textContent = 'Отправляем…';
+
+    var ctrl = ('AbortController' in window) ? new AbortController() : null;
+    var timer = setTimeout(function () { if (ctrl) ctrl.abort(); }, 25000);
+
+    fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' }, // так браузер не делает предварительный запрос
+      body: JSON.stringify(data),
+      signal: ctrl ? ctrl.signal : undefined
+    })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        clearTimeout(timer);
+        if (res && res.ok) {
+          form.style.display = 'none';
+          document.getElementById('head').style.display = 'none';
+          document.getElementById('done').classList.add('show');
+          window.scrollTo(0, 0);
+        } else {
+          throw new Error('rejected');
+        }
+      })
+      .catch(function () {
+        clearTimeout(timer);
+        sending = false;
+        btn.disabled = false;
+        btn.textContent = 'Отправить заявку';
+        showError('Не удалось отправить заявку. Проверь интернет и нажми кнопку ещё раз.');
+      });
+  });
+})();
+</script>
+</body>
+</html>
