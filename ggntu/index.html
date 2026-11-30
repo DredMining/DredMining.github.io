@@ -46,6 +46,12 @@ body{
 .head{margin-top:-34px;position:relative;text-align:center}
 h1{font-size:25px;font-weight:800;line-height:1.2;letter-spacing:-.2px}
 .lead{margin:10px auto 0;color:var(--muted);font-size:15px;max-width:420px}
+.perks{list-style:none;display:inline-grid;gap:8px;margin-top:14px;text-align:left;font-size:15px;font-weight:500}
+.perks li{position:relative;padding-left:28px}
+.perks li::before{
+  content:"";position:absolute;left:4px;top:3px;width:6px;height:11px;
+  border:solid var(--red);border-width:0 2.5px 2.5px 0;transform:rotate(45deg);
+}
 form{margin-top:22px;display:grid;gap:14px}
 [hidden]{display:none!important}
 .step{display:grid;gap:14px}
@@ -135,7 +141,13 @@ button.send:disabled{background:var(--navy-3);color:var(--muted);cursor:default}
 <main class="wrap">
   <div class="head" id="head">
     <h1>Заявка на бесплатную консультацию</h1>
-    <p class="lead">Оставь контакты — мы расскажем о поступлении в ГГНТУ имени академика М. Д. Миллионщикова и свяжемся с тобой.</p>
+    <p class="lead">Оставь контакты и получи:</p>
+    <ul class="perks">
+      <li>консультацию о поступлении в ГГНТУ</li>
+      <li>дополнительные скидки на обучение</li>
+      <li>сопровождение на всех этапах поступления</li>
+      <li>поддержку до конца учёбы</li>
+    </ul>
   </div>
 
   <button class="send" id="start" type="button">Заполнить анкету</button>
