@@ -47,6 +47,9 @@ body{
 h1{font-size:25px;font-weight:800;line-height:1.2;letter-spacing:-.2px}
 .lead{margin:10px auto 0;color:var(--muted);font-size:15px;max-width:420px}
 form{margin-top:22px;display:grid;gap:14px}
+[hidden]{display:none!important}
+.step{display:grid;gap:14px}
+#start{width:100%;margin-top:26px}
 .card{background:var(--navy-2);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:14px}
 .card h2{font-size:13px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
 .field{display:grid;gap:6px}
@@ -135,7 +138,11 @@ button.send:disabled{background:var(--navy-3);color:var(--muted);cursor:default}
     <p class="lead">Оставь контакты — мы расскажем о поступлении в ГГНТУ имени академика М. Д. Миллионщикова и свяжемся с тобой.</p>
   </div>
 
-  <form id="form" novalidate autocomplete="on">
+  <button class="send" id="start" type="button">Заполнить анкету</button>
+
+  <!-- Анкета открывается по кнопке, блоки появляются по одному: каждый «Дальше» проверяет свой блок -->
+  <form id="form" novalidate autocomplete="on" hidden>
+   <div class="step" data-step="1">
     <div class="card">
       <h2>О тебе</h2>
       <div class="field" data-f="lastName">
@@ -164,7 +171,10 @@ button.send:disabled{background:var(--navy-3);color:var(--muted);cursor:default}
         <div class="msg">Введи номер полностью: 10 цифр после +7</div>
       </div>
     </div>
+    <button class="send next" type="button">Дальше</button>
+   </div>
 
+   <div class="step" data-step="2" hidden>
     <div class="card">
       <h2>Где ты учишься</h2>
       <div class="field" data-f="city">
@@ -183,7 +193,10 @@ button.send:disabled{background:var(--navy-3);color:var(--muted);cursor:default}
         <div class="msg">Введи класс или курс</div>
       </div>
     </div>
+    <button class="send next" type="button">Дальше</button>
+   </div>
 
+   <div class="step" data-step="3" hidden>
     <div class="card">
       <h2>Ещё два вопроса</h2>
       <fieldset class="field" data-f="visit">
@@ -213,7 +226,7 @@ button.send:disabled{background:var(--navy-3);color:var(--muted);cursor:default}
     <div class="card">
       <div class="consent" id="consentBox">
         <input type="checkbox" id="consent" name="consent">
-        <label for="consent">Я даю согласие на обработку моих персональных данных и данных моего родителя (законного представителя) в целях консультации о поступлении в ГГНТУ.</label>
+        <label for="consent">Даю согласие на обработку моих данных и данных родителя</label>
       </div>
       <div class="msg" id="consentMsg" style="display:none;color:var(--err);font-size:13px">Без согласия мы не можем принять заявку</div>
       <details>
@@ -235,6 +248,7 @@ button.send:disabled{background:var(--navy-3);color:var(--muted);cursor:default}
 
     <div class="error" id="error" role="alert"></div>
     <button class="send" id="send" type="submit">Отправить заявку</button>
+   </div>
   </form>
 
   <section class="done" id="done" aria-live="polite">
@@ -309,25 +323,42 @@ button.send:disabled{background:var(--navy-3);color:var(--muted);cursor:default}
     var box = form.querySelector('[data-f="' + name + '"]');
     if (box) box.classList.toggle('bad', bad);
   }
-  function validate() {
+  // Обязательные поля каждого блока анкеты
+  var STEPS = [['lastName', 'firstName', 'patronymic', 'phone', 'parentPhone'], ['city', 'school', 'grade'], ['consent']];
+  function validate(names) {
     var ok = true, first = null;
-    ['lastName', 'firstName', 'patronymic', 'city', 'school', 'grade'].forEach(function (n) {
-      var bad = form.elements[n].value.trim().length < (n === 'grade' ? 1 : 2); // класс может быть «9»
-      setBad(n, bad);
-      if (bad) { ok = false; first = first || form.elements[n]; }
+    names.forEach(function (n) {
+      var el = form.elements[n], bad;
+      if (n === 'consent') {
+        bad = !el.checked;
+        document.getElementById('consentBox').classList.toggle('bad', bad);
+        document.getElementById('consentMsg').style.display = bad ? 'block' : 'none';
+      } else {
+        bad = (n === 'phone' || n === 'parentPhone')
+          ? phoneDigits(el.value).length !== 10
+          : el.value.trim().length < (n === 'grade' ? 1 : 2); // класс может быть «9»
+        setBad(n, bad);
+      }
+      if (bad) { ok = false; first = first || el; }
     });
-    ['phone', 'parentPhone'].forEach(function (n) {
-      var bad = phoneDigits(form.elements[n].value).length !== 10;
-      setBad(n, bad);
-      if (bad) { ok = false; first = first || form.elements[n]; }
-    });
-    var cOk = form.elements.consent.checked;
-    document.getElementById('consentBox').classList.toggle('bad', !cOk);
-    document.getElementById('consentMsg').style.display = cOk ? 'none' : 'block';
-    if (!cOk) { ok = false; first = first || form.elements.consent; }
     if (first) first.focus();
     return ok;
   }
+
+  document.getElementById('start').addEventListener('click', function () {
+    this.hidden = true;
+    form.hidden = false;
+    form.elements.lastName.focus();
+  });
+  [].forEach.call(form.querySelectorAll('.next'), function (b, i) {
+    b.addEventListener('click', function () {
+      if (!validate(STEPS[i])) return;
+      b.hidden = true;
+      var next = form.querySelector('[data-step="' + (i + 2) + '"]');
+      next.hidden = false;
+      next.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  });
   form.addEventListener('input', function (e) {
     var box = e.target.closest && e.target.closest('.field');
     if (box) box.classList.remove('bad');
@@ -343,8 +374,11 @@ button.send:disabled{background:var(--navy-3);color:var(--muted);cursor:default}
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (sending) return;
+    // Enter в поле незаконченного блока работает как «Дальше»
+    var pending = form.querySelector('.next:not([hidden])');
+    if (pending) { pending.click(); return; }
     errBox.classList.remove('show');
-    if (!validate()) return;
+    if (!validate([].concat.apply([], STEPS))) return;
 
     var f = form.elements;
     var data = {
