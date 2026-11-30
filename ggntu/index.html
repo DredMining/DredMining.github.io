@@ -94,7 +94,6 @@ legend{font-size:14px;font-weight:600;margin-bottom:8px}
 }
 .chips input:checked+span{background:var(--red);border-color:var(--red)}
 .chips input:focus-visible+span{box-shadow:0 0 0 3px rgba(255,255,255,.25)}
-.field.bad .chips span{border-color:var(--err)}
 .trap{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
 button.send{
   height:56px;border:0;border-radius:14px;background:var(--red);color:#fff;
@@ -188,22 +187,21 @@ button.send:disabled{background:var(--navy-3);color:var(--muted);cursor:default}
     <div class="card">
       <h2>Ещё два вопроса</h2>
       <fieldset class="field" data-f="visit">
-        <legend>Хочешь посетить ГГНТУ и город Грозный?<span class="req">*</span></legend>
+        <legend>Хочешь посетить ГГНТУ и город Грозный?</legend>
         <div class="chips">
           <label><input type="radio" name="visit" value="Да"><span>Да</span></label>
           <label><input type="radio" name="visit" value="Нет"><span>Нет</span></label>
           <label><input type="radio" name="visit" value="Пока не знаю"><span>Пока не знаю</span></label>
         </div>
-        <div class="msg">Выбери ответ</div>
       </fieldset>
       <fieldset class="field" data-f="contactWay">
-        <legend>Как удобнее с тобой связаться?<span class="req">*</span></legend>
+        <legend>Как удобнее с тобой связаться?</legend>
         <div class="chips">
           <label><input type="radio" name="contactWay" value="Звонок"><span>Звонок</span></label>
           <label><input type="radio" name="contactWay" value="WhatsApp"><span>WhatsApp</span></label>
+          <label><input type="radio" name="contactWay" value="Max"><span>Max</span></label>
           <label><input type="radio" name="contactWay" value="Telegram"><span>Telegram</span></label>
         </div>
-        <div class="msg">Выбери способ связи</div>
       </fieldset>
     </div>
 
@@ -322,11 +320,6 @@ button.send:disabled{background:var(--navy-3);color:var(--muted);cursor:default}
       var bad = phoneDigits(form.elements[n].value).length !== 10;
       setBad(n, bad);
       if (bad) { ok = false; first = first || form.elements[n]; }
-    });
-    ['visit', 'contactWay'].forEach(function (n) {
-      var bad = !form.elements[n].value;
-      setBad(n, bad);
-      if (bad) { ok = false; first = first || form.elements[n][0]; }
     });
     var cOk = form.elements.consent.checked;
     document.getElementById('consentBox').classList.toggle('bad', !cOk);
