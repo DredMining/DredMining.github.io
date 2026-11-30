@@ -56,6 +56,14 @@ form{margin-top:22px;display:grid;gap:14px}
 [hidden]{display:none!important}
 .step{display:grid;gap:14px}
 #start{width:100%;margin-top:26px}
+body.filling .hero{height:120px}
+.stepinfo{font-size:13px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted);text-align:center}
+.nav{display:grid;grid-template-columns:auto 1fr;gap:10px}
+button.back{
+  height:56px;padding:0 20px;border-radius:14px;border:1.5px solid var(--line);
+  background:transparent;color:var(--white);font:inherit;font-size:16px;font-weight:600;cursor:pointer;
+}
+button.back:disabled{color:var(--muted);cursor:default}
 .card{background:var(--navy-2);border:1px solid var(--line);border-radius:18px;padding:18px;display:grid;gap:14px}
 .card h2{font-size:13px;font-weight:700;letter-spacing:.8px;text-transform:uppercase;color:var(--muted)}
 .field{display:grid;gap:6px}
@@ -152,8 +160,9 @@ button.send:disabled{background:var(--navy-3);color:var(--muted);cursor:default}
 
   <button class="send" id="start" type="button">Заполнить анкету</button>
 
-  <!-- Анкета открывается по кнопке, блоки появляются по одному: каждый «Дальше» проверяет свой блок -->
+  <!-- Анкета открывается по кнопке; на экране один блок, «Дальше» проверяет его и показывает следующий -->
   <form id="form" novalidate autocomplete="on" hidden>
+   <p class="stepinfo" id="stepInfo"></p>
    <div class="step" data-step="1">
     <div class="card">
       <h2>О тебе</h2>
@@ -183,7 +192,6 @@ button.send:disabled{background:var(--navy-3);color:var(--muted);cursor:default}
         <div class="msg">Введи номер полностью: 10 цифр после +7</div>
       </div>
     </div>
-    <button class="send next" type="button">Дальше</button>
    </div>
 
    <div class="step" data-step="2" hidden>
@@ -205,7 +213,6 @@ button.send:disabled{background:var(--navy-3);color:var(--muted);cursor:default}
         <div class="msg">Введи класс или курс</div>
       </div>
     </div>
-    <button class="send next" type="button">Дальше</button>
    </div>
 
    <div class="step" data-step="3" hidden>
@@ -259,7 +266,10 @@ button.send:disabled{background:var(--navy-3);color:var(--muted);cursor:default}
     </div>
 
     <div class="error" id="error" role="alert"></div>
-    <button class="send" id="send" type="submit">Отправить заявку</button>
+   </div>
+   <div class="nav">
+     <button class="back" id="back" type="button">Назад</button>
+     <button class="send" id="send" type="submit">Дальше</button>
    </div>
   </form>
 
@@ -357,20 +367,24 @@ button.send:disabled{background:var(--navy-3);color:var(--muted);cursor:default}
     return ok;
   }
 
-  document.getElementById('start').addEventListener('click', function () {
-    this.hidden = true;
-    form.hidden = false;
-    form.elements.lastName.focus();
-  });
-  [].forEach.call(form.querySelectorAll('.next'), function (b, i) {
-    b.addEventListener('click', function () {
-      if (!validate(STEPS[i])) return;
-      b.hidden = true;
-      var next = form.querySelector('[data-step="' + (i + 2) + '"]');
-      next.hidden = false;
-      next.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    });
-  });
+  // Экраны: 0 — первая страница, 1–3 — блоки анкеты (на экране всегда один)
+  var step = 0;
+  var backBtn = document.getElementById('back');
+  function go(n) {
+    step = n;
+    document.body.classList.toggle('filling', n > 0);
+    document.getElementById('head').hidden = n > 0;
+    document.getElementById('start').hidden = n > 0;
+    form.hidden = n === 0;
+    [].forEach.call(form.querySelectorAll('.step'), function (s) { s.hidden = +s.dataset.step !== n; });
+    document.getElementById('stepInfo').textContent = 'Шаг ' + n + ' из ' + STEPS.length;
+    btn.textContent = n === STEPS.length ? 'Отправить заявку' : 'Дальше';
+    errBox.classList.remove('show');
+    window.scrollTo(0, 0);
+    if (n > 0 && n < STEPS.length) form.querySelector('[data-step="' + n + '"] input').focus();
+  }
+  document.getElementById('start').addEventListener('click', function () { go(1); });
+  backBtn.addEventListener('click', function () { go(step - 1); });
   form.addEventListener('input', function (e) {
     var box = e.target.closest && e.target.closest('.field');
     if (box) box.classList.remove('bad');
@@ -386,11 +400,10 @@ button.send:disabled{background:var(--navy-3);color:var(--muted);cursor:default}
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (sending) return;
-    // Enter в поле незаконченного блока работает как «Дальше»
-    var pending = form.querySelector('.next:not([hidden])');
-    if (pending) { pending.click(); return; }
+    // «Дальше» (и Enter в поле) проверяет текущий блок; отправка — только с последнего
+    if (!validate(STEPS[step - 1])) return;
+    if (step < STEPS.length) { go(step + 1); return; }
     errBox.classList.remove('show');
-    if (!validate([].concat.apply([], STEPS))) return;
 
     var f = form.elements;
     var data = {
@@ -411,7 +424,7 @@ button.send:disabled{background:var(--navy-3);color:var(--muted);cursor:default}
     };
 
     sending = true;
-    btn.disabled = true;
+    btn.disabled = backBtn.disabled = true;
     btn.textContent = 'Отправляем…';
 
     var ctrl = ('AbortController' in window) ? new AbortController() : null;
@@ -438,7 +451,7 @@ button.send:disabled{background:var(--navy-3);color:var(--muted);cursor:default}
       .catch(function () {
         clearTimeout(timer);
         sending = false;
-        btn.disabled = false;
+        btn.disabled = backBtn.disabled = false;
         btn.textContent = 'Отправить заявку';
         showError('Не удалось отправить заявку. Проверь интернет и нажми кнопку ещё раз.');
       });
