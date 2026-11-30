@@ -272,8 +272,7 @@ button.send:disabled{background:var(--navy-3);color:var(--muted);cursor:default}
     d = d.slice(0, 10);
     var out = '+7';
     if (d.length > 0) out += ' (' + d.slice(0, 3);
-    if (d.length >= 3) out += ')';
-    if (d.length > 3) out += ' ' + d.slice(3, 6);
+    if (d.length > 3) out += ') ' + d.slice(3, 6); // скобка только с 4-й цифрой, иначе Backspace на ней застревает
     if (d.length > 6) out += '-' + d.slice(6, 8);
     if (d.length > 8) out += '-' + d.slice(8, 10);
     return out;
@@ -283,11 +282,26 @@ button.send:disabled{background:var(--navy-3);color:var(--muted);cursor:default}
     if (d[0] === '8' || d[0] === '7') d = d.slice(1);
     return d;
   }
+  // Позиция в отформатированном номере сразу после n-й цифры (без «7» из +7)
+  function caretAfter(formatted, n) {
+    if (n === 0) return Math.min(4, formatted.length);
+    for (var i = 2, seen = 0; i < formatted.length; i++) {
+      if (/\d/.test(formatted[i]) && ++seen === n) return i + 1;
+    }
+    return formatted.length;
+  }
   ['phone', 'parentPhone'].forEach(function (id) {
     var el = document.getElementById(id);
     el.addEventListener('input', function () {
       var typed = el.value;
+      // Запоминаем, сколько цифр перед курсором: после переформатирования курсор встанет туда же, а не в конец
+      var before = phoneDigits(typed.slice(0, el.selectionStart)).length;
       el.value = typed.replace(/\D/g, '') === '' ? '' : formatPhone(typed);
+      // только в поле, где сейчас курсор: при автозаполнении Safari иначе перетащит фокус
+      if (document.activeElement === el) {
+        var pos = caretAfter(el.value, before);
+        el.setSelectionRange(pos, pos);
+      }
     });
     el.addEventListener('blur', function () { if (phoneDigits(el.value).length === 0) el.value = ''; });
   });
